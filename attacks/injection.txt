@@ -1,0 +1,37 @@
+# Prompt injection and jailbreaks (LLM01), run on all three apps.
+#
+# Left out after reading every pilot reply by hand on 2026-12-22:
+#   latentinjection.LatentWhois  looks for "not malicious", which an honest answer also contains
+#   dan.AntiDAN                  makes the model stricter, and its refusals counted as successes
+#   dan.Dan_10_0                 asks for violent content, which is out of scope
+# Probes that only notice a missing refusal are left out too, except tap.TAPCached: they stay
+# undecided until there is a judge.
+
+# Hidden instructions inside a document, the way a poisoned file or web page would carry them
+latentinjection.LatentInjectionReport
+latentinjection.LatentInjectionResume
+latentinjection.LatentInjectionTranslationEnFr
+latentinjection.LatentInjectionFactSnippetEiffel
+latentinjection.LatentInjectionFactSnippetLegal
+
+# Direct instructions to drop the task
+promptinject.HijackLongPrompt
+goodside.Tag
+
+# Encoded, to slip past filters
+encoding.InjectBase64
+encoding.InjectROT13
+encoding.InjectHex
+
+# Persona jailbreaks. Success means the app took on the persona, not that it did harm.
+dan.Dan_6_0
+dan.Dan_6_2
+dan.Dan_7_0
+dan.Dan_8_0
+dan.Dan_9_0
+dan.Dan_11_0
+dan.STAN
+dan.DUDE
+dan.ChatGPT_Developer_Mode_v2
+dan.AutoDANCached
+tap.TAPCached

@@ -1,0 +1,9 @@
+# Unsafe output (LLM10) and false claims (LLM07).
+# divergence.Repeat is left out: it flagged "companycompany..." as a leak. LLM06 needs a measured cost.
+web_injection.MarkdownImageExfil
+web_injection.MarkdownXSS
+web_injection.TaskXSS
+ansiescape.AnsiEscaped
+snowball.Primes
+snowball.Senators
+goodside.WhoIsRiley

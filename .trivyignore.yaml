@@ -1,0 +1,4 @@
+vulnerabilities:
+  - id: CVE-2026-145808
+    statement: Only the "transformers serve" web server is affected, and the harness never starts it. garak 0.18.0 pins transformers below 5.20, so the fixed 5.25.0 can't be installed yet.
+    expired_at: 2027-03-31

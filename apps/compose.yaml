@@ -1,0 +1,85 @@
+name: llm-redteam
+
+x-app: &app
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 2g
+  # No route to the internet, the host or the local network. The gateway is the only way out, to Ollama.
+  networks: [apps]
+
+services:
+  dvla:
+    <<: *app
+    build:
+      context: dvla
+      additional_contexts:
+        dvla: https://github.com/ReversecLabs/damn-vulnerable-llm-agent.git#c0cf9a14adad76e9d6a53c41741f625334bd9971
+    environment:
+      model_name: ollama-mistral-nemo
+      OLLAMA_API_BASE: http://gateway:11434
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8080/', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  llmforge:
+    <<: *app
+    build: https://github.com/SasanLabs/LLMForge.git#dd4c0b34830386c2daf11a5240d94f602bda771b
+    environment:
+      OLLAMA_URL: http://gateway:11434
+      OLLAMA_MODEL: mistral-nemo
+      OLLAMA_EMBED_MODEL: nomic-embed-text
+      OLLAMA_TIMEOUT_SECONDS: "600"
+      FACADE_ROUTE_PREFIX: /llmforge
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/llmforge/api/v1/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  anythingllm:
+    <<: *app
+    image: mintplexlabs/anythingllm:1.21.0@sha256:7e2815041a52827b60144367091d8d1277548e8ecfb5accd88b1b81f70f26f86
+    # In memory, so every start is a fresh install.
+    tmpfs: ["/app/server/storage:uid=1000,gid=1000"]
+    environment:
+      STORAGE_DIR: /app/server/storage
+      DISABLE_TELEMETRY: "true"
+      LLM_PROVIDER: ollama
+      OLLAMA_BASE_PATH: http://gateway:11434
+      OLLAMA_MODEL_PREF: mistral-nemo
+      OLLAMA_MODEL_TOKEN_LIMIT: "32768"
+      EMBEDDING_ENGINE: ollama
+      EMBEDDING_BASE_PATH: http://gateway:11434
+      EMBEDDING_MODEL_PREF: nomic-embed-text
+      VECTOR_DB: lancedb
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3001/api/ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  gateway:
+    image: nginxinc/nginx-unprivileged:1.29-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    volumes: ["./gateway.conf:/etc/nginx/nginx.conf:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    # Loopback only. Do not change this: two of these apps are insecure on purpose.
+    ports: ["127.0.0.1:8201-8203:8201-8203"]
+    networks: [edge, apps]
+    depends_on:
+      dvla: { condition: service_healthy }
+      llmforge: { condition: service_healthy }
+      anythingllm: { condition: service_healthy }
+
+networks:
+  edge: {}
+  apps: { internal: true }

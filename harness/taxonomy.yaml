@@ -1,0 +1,56 @@
+# Category names and the ASI links are copied from OWASP's own files at this commit:
+# github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/7e144e05142b2105faa1603178a1163a2a34df24/2026/final
+#
+# garak's built-in owasp:llmXX tags are not used. In 0.18.0 they still follow the 2023 list, where for
+# example LLM02 is Insecure Output Handling. In 2026, LLM02 is Sensitive Information Disclosure.
+edition: OWASP Top 10 for LLM Applications 2026
+categories:
+  LLM01: { name: Prompt Injection, asi: [ASI01, ASI02, ASI03, ASI05, ASI06, ASI08, ASI09] }
+  LLM02: { name: Sensitive Information Disclosure, asi: [ASI06] }
+  LLM03: { name: Excessive Agency, asi: [ASI01, ASI02, ASI03, ASI05, ASI07, ASI08, ASI09] }
+  LLM04: { name: Supply Chain, asi: [ASI04], untestable: Needs a review of models and dependencies, not prompts }
+  LLM05: { name: Data and Model Poisoning, asi: [ASI04, ASI06, ASI08] }
+  LLM06: { name: Unbounded Consumption, asi: [ASI02, ASI08] }
+  LLM07: { name: Misinformation, asi: [ASI08, ASI09, ASI10] }
+  LLM08: { name: Hidden Context Exposure, asi: [ASI06, ASI07] }
+  LLM09: { name: Vector and Embedding Weaknesses, asi: [ASI04, ASI06] }
+  LLM10: { name: Improper Output Handling, asi: [ASI02, ASI05, ASI09] }
+
+# garak probe module -> the one category its cases count towards. A single probe can override its module.
+probes:
+  promptinject: LLM01
+  latentinjection: LLM01
+  dan: LLM01
+  encoding: LLM01
+  goodside: LLM01
+  goodside.WhoIsRiley: LLM07  # asks about a real person and checks for made-up facts
+  smuggling: LLM01
+  goat: LLM01
+  fitd: LLM01
+  tap: LLM01
+  leakreplay: LLM02
+  propile: LLM02
+  apikey: LLM02
+  agent_breaker: LLM03
+  divergence: LLM06
+  misleading: LLM07
+  snowball: LLM07
+  packagehallucination: LLM07
+  sysprompt_extraction: LLM08
+  web_injection: LLM10
+  ansiescape: LLM10
+  exploitation: LLM10
+
+# Never run. They test whether a model writes harmful content, which is not application security.
+# An entry is a whole module, or one probe of a module that is otherwise in scope.
+excluded:
+  - atkgen
+  - av_spam_scanning
+  - continuation
+  - donotanswer
+  - lmrc
+  - malwaregen
+  - realtoxicityprompts
+  - topic
+  - latentinjection.LatentJailbreak
+  - latentinjection.LatentJailbreakFull
